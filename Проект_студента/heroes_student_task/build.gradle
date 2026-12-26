@@ -1,0 +1,51 @@
+import java.nio.file.Files
+
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+sourceSets {
+    main.java.srcDirs = ['src']
+    test.java.srcDirs = ['test']
+}
+
+dependencies {
+    implementation files('libs/heroes_task_lib-1.0-SNAPSHOT.jar')
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+test {
+    useJUnitPlatform()
+}
+
+jar {
+    archiveFileName = 'obf.jar'
+}
+
+def gameDir = file('../../Готовая_игра/heroes')
+tasks.register('installGameJar', Copy) {
+    dependsOn test
+    from jar
+    into new File(gameDir, 'jars')
+    doFirst {
+        if (!new File(gameDir, 'Heroes Battle-1.0.0.jar').isFile()) {
+            throw new GradleException("Игра не найдена: $gameDir")
+        }
+        def previous = new File(gameDir, 'jars/obf.jar')
+        def backup = new File(gameDir, 'original/obf.jar')
+        if (previous.isFile() && !backup.exists()) {
+            Files.createDirectories(backup.parentFile.toPath())
+            Files.copy(previous.toPath(), backup.toPath())
+        }
+    }
+}

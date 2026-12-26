@@ -1,0 +1,10 @@
+### IntelliJ IDEA ###
+/.idea/
+
+### Резервная копия исходного плагина игры ###
+/Готовая_игра/heroes/original/
+
+### ОС ###
+.DS_Store
+Thumbs.db
+Desktop.ini
